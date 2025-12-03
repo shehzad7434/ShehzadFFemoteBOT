@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SHEHZAD EMOTE TOOL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- THEME: SHEHZAD CORE --- */
+        :root {
+            --bg: #000000;
+            --panel: #080808;
+            --accent: #ff003c; /* Red for Emotes */
+            --accent2: #00ff9d; /* Green for Success */
+            --text: #ffffff;
+            --border: #222;
+            --font-head: 'Orbitron', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 50px;
+        }
+
+        /* HEADER */
+        header {
+            width: 100%;
+            padding: 20px;
+            background: rgba(8, 8, 8, 0.95);
+            border-bottom: 1px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 50;
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.2);
+        }
+
+        .brand { font-family: var(--font-head); font-size: 1.4rem; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+        .status { font-size: 0.7rem; color: var(--accent2); font-weight: bold; border: 1px solid var(--accent2); padding: 2px 6px; border-radius: 4px; }
+
+        /* TABS */
+        .tabs {
+            display: flex; gap: 10px; margin: 20px 0;
+            background: var(--panel); padding: 5px; border-radius: 8px; border: 1px solid var(--border);
+        }
+        .tab {
+            padding: 10px 20px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
+            color: #666; transition: 0.3s; border-radius: 6px;
+        }
+        .tab.active { background: var(--accent); color: #000; box-shadow: 0 0 15px var(--accent); }
+
+        /* CONTAINER */
+        .container { width: 95%; max-width: 600px; }
+
+        /* CARD STYLE */
+        .card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 10px; padding: 20px; margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .card-title { font-family: var(--font-head); color: var(--accent); font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+
+        /* INPUTS */
+        .input-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.75rem; color: #888; margin-bottom: 5px; font-weight: bold; }
+        
+        input, select {
+            width: 100%; background: #000; border: 1px solid var(--border);
+            color: #fff; padding: 12px; border-radius: 6px;
+            font-family: var(--font-mono); font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(255, 0, 60, 0.2); }
+
+        /* UID GRID */
+        .uid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* EMOTE BUTTONS */
+        .emote-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 5px;
+        }
+        .emote-btn {
+            background: #111; border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+            transition: 0.2s; position: relative; overflow: hidden;
+        }
+        .emote-btn:hover { border-color: var(--accent); background: #1a0000; }
+        .emote-btn img { width: 40px; height: 40px; border-radius: 5px; object-fit: cover; }
+        .emote-info { display: flex; flex-direction: column; align-items: flex-start; }
+        .e-name { font-size: 0.8rem; font-weight: bold; color: #fff; }
+        .e-id { font-size: 0.6rem; color: #666; }
+        .bolt { margin-left: auto; color: var(--accent); }
+
+        /* ACTION BUTTONS */
+        .action-btn {
+            width: 100%; padding: 15px; background: var(--accent);
+            color: #000; font-weight: 900; font-size: 1rem; border: none;
+            border-radius: 6px; cursor: pointer; font-family: var(--font-head);
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;
+        }
+        .action-btn:active { transform: scale(0.98); }
+
+        /* TOAST */
+        #toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: #111; border: 1px solid var(--accent); color: #fff;
+            padding: 10px 20px; border-radius: 50px; font-size: 0.8rem;
+            opacity: 0; pointer-events: none; transition: 0.3s; z-index: 100;
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.3); font-weight: bold;
+            white-space: nowrap;
+        }
+        #toast.show { opacity: 1; bottom: 50px; }
+        #toast.success { border-color: var(--accent2); color: var(--accent2); box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
+
+        /* FOOTER */
+        .footer { text-align: center; font-size: 0.7rem; color: #444; margin-top: 20px; font-weight: bold; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">SHEHZAD <span style="color:#fff">TOOL</span></div>
+        <div class="status">ONLINE</div>
+    </header>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('emote')">EMOTE HACK</div>
+        <div class="tab" onclick="switchTab('tcp')">TCP BYPASS</div>
+    </div>
+
+    <div class="container">
+        
+        <!-- EMOTE SECTION -->
+        <div id="emote-section">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-users"></i> TARGET INFO</div>
+                
+                <div class="input-group">
+                    <label>SERVER REGION</label>
+                    <select id="region">
+                        <option value="ind">India</option>
+                        <option value="bd">Bangladesh</option>
+                        <option value="pak">Pakistan</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>TEAM CODE</label>
+                    <input type="text" id="teamcode" placeholder="e.g. 1234567">
+                </div>
+
+                <div class="input-group">
+                    <label>PLAYER UIDs (Max 5)</label>
+                    <div class="uid-grid">
+                        <input type="text" id="uid1" placeholder="UID 1">
+                        <input type="text" id="uid2" placeholder="UID 2">
+                        <input type="text" id="uid3" placeholder="UID 3">
+                        <input type="text" id="uid4" placeholder="UID 4">
+                    </div>
+                    <input type="text" id="uid5" placeholder="UID 5" style="margin-top:10px;">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-fire"></i> EXECUTE EMOTE
+                    <div style="font-size:0.7rem; margin-left:auto; display:flex; gap:5px;">
+                        <button onclick="loadEmotes('evo')" style="background:#333; border:none; color:#fff; padding:5px 10px; border-radius:4px; cursor:pointer;">EVO</button>
+                        <button onclick="loadEmotes('normal')" style="background:#333; border:none; color:#fff; padding:5px 10px; border-radius:4px; cursor:pointer;">NORMAL</button>
+                    </div>
+                </div>
+                <div id="emote-list" class="emote-grid"></div>
+            </div>
+        </div>
+
+        <!-- TCP SECTION -->
+        <div id="tcp-section" style="display:none;">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-shield-alt"></i> GROUP MAKER</div>
+                
+                <div class="input-group">
+                    <label>REGION</label>
+                    <select id="tcp-region">
+                        <option value="ind">India</option>
+                        <option value="bd">Bangladesh</option>
+                        <option value="pak">Pakistan</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>PLAYER UID</label>
+                    <input type="text" id="tcp-uid" placeholder="Target UID">
+                </div>
+
+                <button class="action-btn" onclick="sendGroup('5')">FORCE 5-PLAYER GROUP</button>
+                <button class="action-btn" onclick="sendGroup('6')" style="background: transparent; border: 1px solid var(--accent); color: var(--accent); margin-top: 5px;">FORCE 6-PLAYER GROUP</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fas fa-bolt"></i> LAG SWITCH</div>
+                <div class="input-group">
+                    <label>TEAM CODE</label>
+                    <input type="text" id="lag-tc" placeholder="Team Code to Freeze">
+                </div>
+                <button class="action-btn" onclick="sendLag()">FREEZE LOBBY</button>
+            </div>
+        </div>
+
+        <div class="footer">CREATED BY SHEHZAD & WAHAB</div>
+    </div>
+
+    <div id="toast">Action Executed</div>
+
+    <script>
+        // --- DATA ---
+        const EVO = [
+            ["EVO P90","909049010"], ["EVO M60","909051003"], ["EVO MP5","909033002"], 
+            ["EVO GROZA","909041005"], ["EVO COBRA","909040010"], ["EVO AK","909000063"], 
+            ["EVO SCAR","909000068"], ["EVO FIST","909037011"]
+        ];
+        const NORMAL = [
+            ["LOL","909000002"], ["Throne","909000014"], ["Pirate","909000034"], 
+            ["Tea Time","909000046"], ["Heart","909000045"], ["Rich","909000055"],
+            ["Cobra Dance","909033006"], ["Doggie","909000052"]
+        ];
+
+        // --- INIT ---
+        window.onload = () => loadEmotes('evo');
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('emote-section').style.display = tab === 'emote' ? 'block' : 'none';
+            document.getElementById('tcp-section').style.display = tab === 'tcp' ? 'block' : 'none';
+        }
+
+        function loadEmotes(type) {
+            const list = document.getElementById('emote-list');
+            list.innerHTML = "";
+            const data = type === 'evo' ? EVO : NORMAL;
+            
+            data.forEach(([name, id]) => {
+                list.innerHTML += `
+                <div class="emote-btn" onclick="sendEmote('${id}')">
+                    <img src="https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/${id}.png" onerror="this.src='https://via.placeholder.com/40/333/fff?text=FF'">
+                    <div class="emote-info">
+                        <span class="e-name">${name}</span>
+                        <span class="e-id">${id}</span>
+                    </div>
+                    <i class="fas fa-bolt bolt"></i>
+                </div>`;
+            });
+        }
+
+        // --- API LOGIC ---
+        const API_BASE = "https://proapi.sumittools.shop";
+        const API_KEY = "ShadowProTCP"; // Using the key from original code
+
+        function showToast(msg, type) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.className = type === 'success' ? 'success' : '';
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        async function sendEmote(id) {
+            const tc = document.getElementById('teamcode').value;
+            const reg = document.getElementById('region').value;
+            const uids = [];
+            for(let i=1; i<=5; i++) {
+                const val = document.getElementById('uid'+i).value;
+                if(val) uids.push(val);
+            }
+
+            if(!tc || uids.length === 0) return showToast("Team Code & UID Required!", "error");
+
+            let url = `${API_BASE}/emote?key=${API_KEY}&region=${reg}&tc=${tc}&emote_id=${id}`;
+            uids.forEach((u, i) => url += `&uid${i+1}=${u}`);
+
+            try {
+                showToast("Sending Packet...", "normal");
+                await fetch(url);
+                showToast("Emote Sent Successfully!", "success");
+            } catch(e) {
+                showToast("Server Error (Check VPN)", "error");
+            }
+        }
+
+        async function sendGroup(size) {
+            const uid = document.getElementById('tcp-uid').value;
+            const reg = document.getElementById('tcp-region').value;
+            if(!uid) return showToast("UID Required!", "error");
+
+            const ep = size === '5' ? '5group' : '6group';
+            try {
+                await fetch(`${API_BASE}/${ep}?key=${API_KEY}&region=${reg}&uid=${uid}`);
+                showToast(`${size}-Player Group Request Sent!`, "success");
+            } catch(e) { showToast("Failed.", "error"); }
+        }
+
+        async function sendLag() {
+            const tc = document.getElementById('lag-tc').value;
+            const reg = document.getElementById('tcp-region').value;
+            if(!tc) return showToast("Team Code Required!", "error");
+
+            try {
+                await fetch(`${API_BASE}/lag?key=${API_KEY}&region=${reg}&tc=${tc}`);
+                showToast("Lag Packet Sent!", "success");
+            } catch(e) { showToast("Failed.", "error"); }
+        }
+    </script>
+</body>
+</html>
