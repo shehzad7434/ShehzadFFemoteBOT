@@ -3,249 +3,337 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SHEHZAD FF TOOL</title>
+    <title>SHEHZAD EMOTE TOOL v2</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     
     <style>
+        /* --- THEME: BLUE CORE --- */
         :root {
-            --bg: #050505;
-            --card: #0f0f0f;
-            --accent: #00ff88;
-            --text: #ffffff;
-            --border: #222;
+            --bg: #00050a;
+            --panel: #0a1520;
+            --accent: #00f3ff; /* Cyan Blue */
+            --accent2: #00ff9d; /* Green */
+            --text: #e0f7fa;
+            --border: #1e3a4a;
+            --font-head: 'Orbitron', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
 
         body {
             background-color: var(--bg);
             color: var(--text);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-mono);
             min-height: 100vh;
-            padding-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 50px;
         }
 
         /* HEADER */
         header {
             width: 100%;
-            padding: 15px;
-            background: rgba(15, 15, 15, 0.95);
-            border-bottom: 2px solid var(--accent);
-            position: sticky; top: 0; z-index: 100;
-            display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+            padding: 20px;
+            background: rgba(10, 21, 32, 0.95);
+            border-bottom: 1px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 999; /* High Z-Index for Floating Window */
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
         }
-        .brand { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
-        .server-tag { font-size: 0.7rem; background: #111; padding: 3px 8px; border-radius: 4px; border: 1px solid #333; color: #aaa; }
+
+        .brand { font-family: var(--font-head); font-size: 1.4rem; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+        .status { font-size: 0.7rem; color: var(--accent2); font-weight: bold; border: 1px solid var(--accent2); padding: 2px 6px; border-radius: 4px; background: rgba(0, 255, 157, 0.1); }
 
         /* TABS */
         .tabs {
-            display: flex; width: 100%; background: #111;
-            border-bottom: 1px solid #333;
+            display: flex; gap: 10px; margin: 20px 0;
+            background: var(--panel); padding: 5px; border-radius: 8px; border: 1px solid var(--border);
         }
         .tab {
-            flex: 1; text-align: center; padding: 12px; cursor: pointer;
-            font-weight: bold; color: #666; transition: 0.2s;
-            font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+            padding: 10px 20px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
+            color: #6b8c9e; transition: 0.3s; border-radius: 6px;
         }
-        .tab.active { background: var(--accent); color: #000; }
+        .tab.active { background: var(--accent); color: #000; box-shadow: 0 0 15px var(--accent); }
 
-        /* CONTENT */
-        .content { padding: 15px; max-width: 600px; margin: 0 auto; width: 100%; }
+        /* CONTAINER */
+        .container { width: 95%; max-width: 600px; }
 
-        /* CARDS */
-        .box {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 8px; padding: 15px; margin-bottom: 15px;
+        /* CARD STYLE */
+        .card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 10px; padding: 20px; margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            position: relative; z-index: 1;
         }
-        .box-head {
-            font-size: 0.9rem; color: var(--accent); font-weight: bold;
-            margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
-            text-transform: uppercase;
-        }
+        .card-title { font-family: var(--font-head); color: var(--accent); font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
 
-        /* INPUTS */
+        /* INPUTS - FIXED Z-INDEX FOR DROPDOWNS */
+        .input-group { margin-bottom: 12px; position: relative; z-index: 2; }
+        label { display: block; font-size: 0.75rem; color: #8daab9; margin-bottom: 5px; font-weight: bold; }
+        
         input, select {
-            width: 100%; padding: 12px; background: #000;
-            border: 1px solid #333; color: #fff; border-radius: 4px;
-            font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
-            margin-bottom: 10px; outline: none;
+            width: 100%; background: #050b10; border: 1px solid var(--border);
+            color: #fff; padding: 12px; border-radius: 6px;
+            font-family: var(--font-mono); font-size: 0.9rem;
+            transition: 0.3s;
+            appearance: none; /* Fix Native UI */
         }
-        input:focus, select:focus { border-color: var(--accent); }
+        select { background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2300f3ff%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 0.65em auto; }
+        
+        input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(0, 243, 255, 0.2); }
 
-        /* BUTTONS GRID */
+        /* UID GRID */
+        .uid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* EMOTE BUTTONS */
         .emote-grid {
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 5px;
         }
         .emote-btn {
-            background: #1a1a1a; border: 1px solid #333;
-            padding: 10px; border-radius: 6px; cursor: pointer;
+            background: #050b10; border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px; cursor: pointer;
             display: flex; align-items: center; gap: 10px;
-            transition: 0.1s; position: relative; overflow: hidden;
+            transition: 0.2s; position: relative; overflow: hidden;
         }
-        .emote-btn:active { transform: scale(0.96); background: #222; border-color: var(--accent); }
-        
-        /* Ripple Effect */
-        .emote-btn::after {
-            content: ""; position: absolute; top: 50%; left: 50%;
-            width: 0; height: 0; background: rgba(0, 255, 136, 0.3);
-            border-radius: 50%; transform: translate(-50%, -50%);
-            transition: width 0.3s, height 0.3s;
-        }
-        .emote-btn:active::after { width: 200px; height: 200px; }
-
-        .e-img { width: 35px; height: 35px; border-radius: 4px; background: #000; object-fit: contain; }
-        .e-text { display: flex; flex-direction: column; }
+        .emote-btn:hover { border-color: var(--accent); background: rgba(0, 243, 255, 0.1); }
+        .emote-btn img { width: 40px; height: 40px; border-radius: 5px; object-fit: cover; }
+        .emote-info { display: flex; flex-direction: column; align-items: flex-start; }
         .e-name { font-size: 0.8rem; font-weight: bold; color: #fff; }
-        .e-id { font-size: 0.6rem; color: #666; }
+        .e-id { font-size: 0.6rem; color: #6b8c9e; }
+        .bolt { margin-left: auto; color: var(--accent); }
 
-        /* ACTION BUTTON */
-        .run-btn {
-            width: 100%; padding: 14px; background: var(--accent);
-            color: #000; font-weight: 900; border: none; border-radius: 6px;
-            font-size: 1rem; cursor: pointer; font-family: 'Rajdhani', sans-serif;
-            letter-spacing: 2px; margin-top: 5px;
+        /* ACTION BUTTONS */
+        .action-btn {
+            width: 100%; padding: 15px; background: var(--accent);
+            color: #000; font-weight: 900; font-size: 1rem; border: none;
+            border-radius: 6px; cursor: pointer; font-family: var(--font-head);
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;
         }
-        .run-btn:active { transform: scale(0.98); opacity: 0.8; }
+        .action-btn:active { transform: scale(0.98); }
+        .sec-btn { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
 
-        /* TOAST NOTIFICATION */
+        /* TOAST */
         #toast {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
-            background: #111; color: #fff; padding: 10px 20px; border-radius: 50px;
-            border: 1px solid var(--accent); font-size: 0.8rem; font-weight: bold;
-            transition: 0.3s; opacity: 0; z-index: 200; box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: #111; border: 1px solid var(--accent); color: #fff;
+            padding: 10px 20px; border-radius: 50px; font-size: 0.8rem;
+            opacity: 0; pointer-events: none; transition: 0.3s; z-index: 2000;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3); font-weight: bold;
+            white-space: nowrap;
         }
-        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-        
+        #toast.show { opacity: 1; bottom: 50px; }
+        #toast.success { border-color: var(--accent2); color: var(--accent2); box-shadow: 0 0 20px rgba(0, 255, 157, 0.3); }
+
+        /* FOOTER */
         .footer { text-align: center; font-size: 0.7rem; color: #444; margin-top: 20px; font-weight: bold; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
     </style>
 </head>
 <body>
 
     <header>
         <div class="brand">SHEHZAD <span style="color:#fff">TOOL</span></div>
-        <div class="server-tag">API: ONLINE</div>
+        <div class="status">ONLINE</div>
     </header>
 
     <div class="tabs">
-        <div class="tab active" onclick="setTab('emote')">EMOTES</div>
-        <div class="tab" onclick="setTab('group')">GROUPS</div>
+        <div class="tab active" onclick="switchTab('emote')">EMOTE HACK</div>
+        <div class="tab" onclick="switchTab('tcp')">TCP BYPASS</div>
     </div>
 
-    <div class="content" id="tab-emote">
-        <div class="box">
-            <div class="box-head"><i class="fas fa-server"></i> SERVER INFO</div>
-            <select id="server">
-                <option value="pak" selected>Pakistan (Default)</option>
-                <option value="ind">India</option>
-                <option value="bd">Bangladesh</option>
-                <option value="sg">Singapore</option>
-                <option value="us">North America</option>
-            </select>
-            <input type="number" id="teamcode" placeholder="Enter Team Code">
-        </div>
+    <div class="container">
+        
+        <!-- EMOTE SECTION -->
+        <div id="emote-section">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-users"></i> TARGET INFO</div>
+                
+                <div class="input-group">
+                    <label>SERVER REGION</label>
+                    <select id="region">
+                        <option value="pak" selected>Pakistan (Default)</option>
+                        <option value="ind">India</option>
+                        <option value="bd">Bangladesh</option>
+                        <option value="sg">Singapore</option>
+                        <option value="us">North America</option>
+                    </select>
+                </div>
 
-        <div class="box">
-            <div class="box-head"><i class="fas fa-bolt"></i> INSTANT EMOTE</div>
-            <div class="emote-grid" id="emoteList">
-                <!-- JS will load emotes here -->
+                <div class="input-group">
+                    <label>TEAM CODE</label>
+                    <input type="text" id="teamcode" placeholder="e.g. 1234567">
+                </div>
+
+                <div class="input-group">
+                    <label>PLAYER UIDs (Max 5)</label>
+                    <div class="uid-grid">
+                        <input type="text" id="uid1" placeholder="UID 1">
+                        <input type="text" id="uid2" placeholder="UID 2">
+                        <input type="text" id="uid3" placeholder="UID 3">
+                        <input type="text" id="uid4" placeholder="UID 4">
+                    </div>
+                    <input type="text" id="uid5" placeholder="UID 5" style="margin-top:10px;">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-fire"></i> EXECUTE EMOTE
+                    <div style="font-size:0.7rem; margin-left:auto; display:flex; gap:5px;">
+                        <button onclick="loadEmotes('evo')" style="background:#050b10; border:1px solid var(--border); color:#fff; padding:5px 10px; border-radius:4px; cursor:pointer;">EVO</button>
+                        <button onclick="loadEmotes('normal')" style="background:#050b10; border:1px solid var(--border); color:#fff; padding:5px 10px; border-radius:4px; cursor:pointer;">ALL</button>
+                    </div>
+                </div>
+                <div id="emote-list" class="emote-grid"></div>
             </div>
         </div>
-    </div>
 
-    <div class="content" id="tab-group" style="display:none;">
-        <div class="box">
-            <div class="box-head"><i class="fas fa-users"></i> GROUP GLITCH</div>
-            <select id="g-server">
-                <option value="pak" selected>Pakistan</option>
-                <option value="ind">India</option>
-            </select>
-            <input type="text" id="uid" placeholder="Target UID">
-            
-            <button class="run-btn" onclick="doGroup('5')">FORCE 5 PLAYERS</button>
-            <button class="run-btn" style="background:#000; color:var(--accent); border:1px solid var(--accent); margin-top:10px;" onclick="doGroup('6')">FORCE 6 PLAYERS</button>
+        <!-- TCP SECTION -->
+        <div id="tcp-section" style="display:none;">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-shield-alt"></i> GROUP MAKER</div>
+                
+                <div class="input-group">
+                    <label>REGION</label>
+                    <select id="tcp-region">
+                        <option value="pak" selected>Pakistan</option>
+                        <option value="ind">India</option>
+                        <option value="bd">Bangladesh</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>PLAYER UID</label>
+                    <input type="text" id="tcp-uid" placeholder="Target UID">
+                </div>
+
+                <button class="action-btn" onclick="sendGroup('5')">FORCE 5-PLAYER GROUP</button>
+                <button class="action-btn sec-btn" onclick="sendGroup('6')" style="margin-top: 5px;">FORCE 6-PLAYER GROUP</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fas fa-bolt"></i> LAG SWITCH</div>
+                <div class="input-group">
+                    <label>TEAM CODE</label>
+                    <input type="text" id="lag-tc" placeholder="Team Code to Freeze">
+                </div>
+                <button class="action-btn" onclick="sendLag()">FREEZE LOBBY</button>
+            </div>
         </div>
+
         <div class="footer">CREATED BY SHEHZAD & WAHAB</div>
     </div>
 
-    <div id="toast">Request Sent!</div>
+    <div id="toast">Action Executed</div>
 
     <script>
-        // --- EMOTE DATA (IDs from Source) ---
-        const EMOTES = [
-            {name: "LOL", id: "909000002", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909000002.png"},
-            {name: "Throne", id: "909000014", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909000014.png"},
-            {name: "Tea Time", id: "909000046", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909000046.png"},
-            {name: "Pirate", id: "909000034", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909000034.png"},
-            {name: "Cobra", id: "909040010", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909040010.png"},
-            {name: "Heart", id: "909000045", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909000045.png"},
-            {name: "Flowers", id: "909000020", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909000020.png"},
-            {name: "Doggie", id: "909000052", img: "https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/909000052.png"}
+        // --- DATA ---
+        const EVO = [
+            ["EVO P90","909049010"], ["EVO M60","909051003"], ["EVO MP5","909033002"], 
+            ["EVO GROZA","909041005"], ["EVO COBRA","909040010"], ["EVO AK","909000063"], 
+            ["EVO SCAR","909000068"], ["EVO FIST","909037011"]
+        ];
+        const NORMAL = [
+            ["LOL","909000002"], ["Throne","909000014"], ["Pirate","909000034"], 
+            ["Tea Time","909000046"], ["Heart","909000045"], ["Rich","909000055"],
+            ["Cobra Dance","909033006"], ["Doggie","909000052"], ["Pushup","909000026"],
+            ["Hello","909000001"], ["Applause","909000003"], ["Dab","909000009"],
+            ["Chicken","909000006"], ["Flower","909000017"], ["Selfie","909000049"]
         ];
 
         // --- INIT ---
-        window.onload = () => {
-            const list = document.getElementById('emoteList');
-            EMOTES.forEach(e => {
-                list.innerHTML += `
-                <div class="emote-btn" onclick="sendEmote('${e.id}', '${e.name}')">
-                    <img src="${e.img}" class="e-img" onerror="this.style.display='none'">
-                    <div class="e-text">
-                        <span class="e-name">${e.name}</span>
-                        <span class="e-id">${e.id}</span>
-                    </div>
-                </div>`;
-            });
-        };
+        window.onload = () => loadEmotes('evo');
 
-        function setTab(t) {
-            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             event.target.classList.add('active');
-            document.getElementById('tab-emote').style.display = t === 'emote' ? 'block' : 'none';
-            document.getElementById('tab-group').style.display = t === 'group' ? 'block' : 'none';
+            document.getElementById('emote-section').style.display = tab === 'emote' ? 'block' : 'none';
+            document.getElementById('tcp-section').style.display = tab === 'tcp' ? 'block' : 'none';
         }
 
-        function toast(msg) {
+        function loadEmotes(type) {
+            const list = document.getElementById('emote-list');
+            list.innerHTML = "";
+            const data = type === 'evo' ? EVO : NORMAL;
+            
+            data.forEach(([name, id]) => {
+                list.innerHTML += `
+                <div class="emote-btn" onclick="sendEmote('${id}')">
+                    <img src="https://freefiremobile-a.akamaihd.net/common/Local/xx/WEVENT/Emote/${id}.png" onerror="this.src='https://via.placeholder.com/40/111/0ff?text=FF'">
+                    <div class="emote-info">
+                        <span class="e-name">${name}</span>
+                        <span class="e-id">${id}</span>
+                    </div>
+                    <i class="fas fa-bolt bolt"></i>
+                </div>`;
+            });
+        }
+
+        // --- API LOGIC ---
+        const API_BASE = "https://proapi.sumittools.shop";
+        const API_KEY = "ShadowProTCP"; 
+
+        function showToast(msg, type) {
             const t = document.getElementById('toast');
             t.innerText = msg;
+            t.className = type === 'success' ? 'success' : '';
             t.classList.add('show');
             setTimeout(() => t.classList.remove('show'), 2000);
         }
 
-        // --- API LOGIC ---
-        const API = "https://proapi.sumittools.shop";
-        const KEY = "ShadowProTCP";
-
-        async function sendEmote(id, name) {
+        async function sendEmote(id) {
             const tc = document.getElementById('teamcode').value;
-            const reg = document.getElementById('server').value;
+            const reg = document.getElementById('region').value;
+            const uids = [];
+            for(let i=1; i<=5; i++) {
+                const val = document.getElementById('uid'+i).value;
+                if(val) uids.push(val);
+            }
 
-            if(!tc) return toast("⚠️ Enter Team Code!");
+            if(!tc || uids.length === 0) return showToast("Team Code & UID Required!", "error");
 
-            toast(`Sending ${name}...`);
+            let url = `${API_BASE}/emote?key=${API_KEY}&region=${reg}&tc=${tc}&emote_id=${id}`;
+            uids.forEach((u, i) => url += `&uid${i+1}=${u}`);
 
             try {
-                // Using 'no-cors' because Sumit API doesn't return JSON, it just acts.
-                await fetch(`${API}/emote?key=${KEY}&region=${reg}&tc=${tc}&emote_id=${id}`, { mode: 'no-cors' });
-                toast(`✅ ${name} Sent!`);
+                showToast("Sending Packet...", "normal");
+                await fetch(url);
+                showToast("Emote Sent Successfully!", "success");
             } catch(e) {
-                toast("❌ Error: Check Internet");
+                showToast("Server Error (Check VPN)", "error");
             }
         }
 
-        async function doGroup(size) {
-            const uid = document.getElementById('uid').value;
-            const reg = document.getElementById('g-server').value;
-            if(!uid) return toast("⚠️ Enter UID!");
+        async function sendGroup(size) {
+            const uid = document.getElementById('tcp-uid').value;
+            const reg = document.getElementById('tcp-region').value;
+            if(!uid) return showToast("UID Required!", "error");
 
             const ep = size === '5' ? '5group' : '6group';
-            toast(`Creating ${size}-Man Group...`);
-            
             try {
-                await fetch(`${API}/${ep}?key=${KEY}&region=${reg}&uid=${uid}`, { mode: 'no-cors' });
-                toast("✅ Request Sent!");
-            } catch(e) { toast("Error"); }
+                await fetch(`${API_BASE}/${ep}?key=${API_KEY}&region=${reg}&uid=${uid}`);
+                showToast(`${size}-Player Group Request Sent!`, "success");
+            } catch(e) { showToast("Failed.", "error"); }
+        }
+
+        async function sendLag() {
+            const tc = document.getElementById('lag-tc').value;
+            const reg = document.getElementById('tcp-region').value;
+            if(!tc) return showToast("Team Code Required!", "error");
+
+            try {
+                await fetch(`${API_BASE}/lag?key=${API_KEY}&region=${reg}&tc=${tc}`);
+                showToast("Lag Packet Sent!", "success");
+            } catch(e) { showToast("Failed.", "error"); }
         }
     </script>
 </body>
